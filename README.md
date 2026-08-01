@@ -9,7 +9,7 @@ Make sure that Python and cmake are set correctly as environment variables.
 
 After installing everything we run this command to install face_recognition library and double-check the other libraries as well:
 ```
-pip install dlib face_recognition
+pip install -r requirements.txt
 ```
 
 also run this: 
@@ -35,7 +35,7 @@ Pillow==9.5.0
 CREATE TABLE IF NOT EXISTS faces (
           id INT AUTO_INCREMENT PRIMARY KEY,
           name VARCHAR(255),
-          image BLOB,
+          image LONGBLOB,
           encoding BLOB
       )
 ```

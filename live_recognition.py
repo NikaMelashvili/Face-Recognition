@@ -6,6 +6,7 @@ import numpy as np
 import face_recognition as fr
 
 from database import load_faces_from_db
+from hand_tracking import draw_hand_landmarks
 
 # All camera + window (cv2.imshow/waitKey) calls must happen on the MAIN
 # THREAD ONLY. On macOS the camera session and every on-screen window are
@@ -96,6 +97,10 @@ def process_frame():
         running = _state["running"]
         known_names = _state["known_names"]
         known_encodings = _state["known_encodings"]
+
+    # Hand/finger landmarks are always drawn on the live feed, independent
+    # of whether face recognition is toggled on.
+    draw_hand_landmarks(frame)
 
     if running:
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)

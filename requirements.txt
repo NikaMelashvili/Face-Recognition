@@ -5,8 +5,14 @@ Flask==2.3.2
 mysql-connector-python==8.0.33
 face-recognition==1.3.0
 numpy==1.24.3
-opencv-python==4.7.0.72
 Pillow==9.5.0
+
+# opencv-contrib-python instead of opencv-python: mediapipe pulls in its
+# own opencv dependency, and having both opencv-python and
+# opencv-contrib-python installed causes cv2 import conflicts. contrib is
+# a strict superset of the base package, so nothing else changes.
+opencv-contrib-python==4.9.0.80
+mediapipe==0.10.9
 
 # install from GitHub for compatibility
 git+https://github.com/ageitgey/face_recognition_models

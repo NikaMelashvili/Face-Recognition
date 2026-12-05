@@ -1,0 +1,48 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-123}
+      MYSQL_DATABASE: ${DB_NAME:-main}
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      # Exposed so you can still connect from your IDE / mysql client.
+      - "${DB_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_PASSWORD:-123}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-123}
+      DB_NAME: ${DB_NAME:-main}
+      FACE_TOLERANCE: ${FACE_TOLERANCE:-0.6}
+      LIVE_FACE_SCALE: ${LIVE_FACE_SCALE:-0.5}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Direct API access (optional). The web app goes through the frontend.
+      - "${BACKEND_PORT:-3200}:3200"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:80"
+
+volumes:
+  db-data:
